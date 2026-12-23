@@ -1,6 +1,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#05070d;font-family:'Segoe UI',system-ui,'Arial',sans-serif;color:#dfe8ff;-webkit-user-select:none;user-select:none}
-#game{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none;z-index:4;background:transparent}
+#threeCanvas{position:absolute;inset:0;z-index:0;display:block}
 .hidden{display:none!important}
 button{font-family:inherit;cursor:pointer}
 #vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 180px rgba(0,0,0,.75);z-index:3}

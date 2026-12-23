@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Dark Side Moon — лунное выживание</title><link rel="stylesheet" href="style.css"></head>
+<title>Dark Side Moon — 3D лунное выживание</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <canvas id="game"></canvas>
 <div id="vignette"></div>
@@ -76,6 +76,7 @@
   <div class="helpGrid">
     <p><b>WASD / стрелки</b> — движение (низкая гравитация: <b>Пробел</b> — высокий прыжок)</p>
     <p><b>Shift</b> — бег ×1.5 · <b>C / Ctrl</b> — присед (×0.5, тише)</p>
+    <p><b>📷 Камера 3D:</b> <b>U</b> — режим камеры · <b>Z/X</b> — поворот · <b>+/−</b> или <b>Shift+колесо</b> — зум · зажатая ПКМ + движение мыши — вращение</p>
     <p><b>Мышь</b> — прицел · <b>ЛКМ</b> — огонь · <b>R</b> — перезарядка / повернуть постройку</p>
     <p><b>E</b> — действие (добыча, станции, обелиски, сон) · <b>F</b> — фонарь</p>
     <p><b>Tab</b> — инвентарь и крафт · <b>B</b> — строительство · <b>J</b> — журнал</p>
@@ -90,7 +91,7 @@
   <div class="startCard">
     <div class="moon"></div>
     <h1>DARK SIDE <span>MOON</span></h1>
-    <p class="sub">Хоррор · выживание · песочница · шутер · строительство · RPG · управление колонией</p>
+    <p class="sub">Хоррор · 3D-выживание · песочница · шутер · строительство · RPG · управление колонией</p>
     <p class="lore">Вы — пилот «Горизонт-7». База «Артемида» разрушена, экипаж пропал, связи с Землёй нет.
     Выживите, активируйте три обелиска, уничтожьте сердечник аномалии и запустите передатчик «Орион» —
     а потом оставайтесь на Луне навсегда: бесконечный режим, торговля, артефакты и цель — <b>101 игровой день</b>.</p>
@@ -124,4 +125,5 @@
 
 <script src="data.js"></script>
 <script src="game.js"></script>
+<script type="module" src="renderer3d.js"></script>
 </body></html>

@@ -11,7 +11,7 @@ python3 -m http.server 8000 --bind 0.0.0.0
 # затем http://localhost:8000
 ```
 
-Никаких зависимостей и сборки: чистые HTML/CSS/JS (`index.html`, `style.css`, `data.js` — таблицы ТЗ, `game.js` — движок).
+Никаких зависимостей и сборки: чистые HTML/CSS/JS с 3D-рендером на Three.js (WebGL) (`index.html`, `style.css`, `data.js` — таблицы ТЗ, `game.js` — движок).
 
 ## Сюжет
 
