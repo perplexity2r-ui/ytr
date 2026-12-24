@@ -24,6 +24,16 @@ import {
   StarIcon,
 } from '../components/Icons';
 
+const TEASER_LENGTH = 280;
+
+/** Короткий анонс описания: обрезаем по границе слова, без CSS-клампов. */
+function teaser(text: string): string {
+  if (text.length <= TEASER_LENGTH) return text;
+  const cut = text.slice(0, TEASER_LENGTH);
+  const safe = cut.slice(0, Math.max(cut.lastIndexOf(' '), cut.lastIndexOf(',')) + 1);
+  return `${safe.trim().replace(/[,.;:]$/, '')}…`;
+}
+
 export function AnimePage() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -192,10 +202,12 @@ export function AnimePage() {
 
       {anime.synopsis && (
         <>
-          <p className={`about${expanded ? '' : ' about--clamped'}`}>{anime.synopsis}</p>
-          <button className="linkBtn" onClick={() => setExpanded((value) => !value)}>
-            {expanded ? 'Свернуть' : 'Читать далее'}
-          </button>
+          <p className="about">{expanded ? anime.synopsis : teaser(anime.synopsis)}</p>
+          {anime.synopsis.length > TEASER_LENGTH && (
+            <button className="linkBtn" onClick={() => setExpanded((value) => !value)}>
+              {expanded ? 'Свернуть' : 'Читать далее'}
+            </button>
+          )}
         </>
       )}
 

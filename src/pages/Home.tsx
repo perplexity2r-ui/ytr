@@ -10,7 +10,6 @@ import {
 } from '../data/catalog';
 import { dayLabel, todayEntries } from '../data/schedule';
 import { episodeLabelShort, episodeTitle, scoreLabel } from '../lib/format';
-import { useHistory } from '../lib/storage';
 import { useInstall } from '../lib/install';
 import { PosterCard } from '../components/PosterCard';
 import { Row, Section } from '../components/Section';
@@ -23,7 +22,7 @@ import {
   SparkIcon,
   StarIcon,
 } from '../components/Icons';
-import { haptic, useFavorites } from '../lib/storage';
+import { useHistory, haptic, useFavorites } from '../lib/storage';
 
 function InstallBanner() {
   const { canInstall, install, iosHint } = useInstall();
@@ -213,7 +212,6 @@ function Today() {
 }
 
 export function Home() {
-  const { history } = useHistory();
   const today = new Date();
 
   return (
@@ -223,28 +221,12 @@ export function Home() {
 
       <div className="pad" style={{ marginTop: 18 }}>
         <div className="rowBetween">
-          <span className="small muted">{dayLabel(today)} · сезон зима 2026</span>
+          <span className="small muted">{dayLabel(today)}</span>
           <Link className="section__link" to="/catalog">
             Каталог <ChevronRightIcon width={14} height={14} />
           </Link>
         </div>
       </div>
-
-      {history.length === 0 && (
-        <div className="pad" style={{ marginTop: 14 }}>
-          <Link
-            className="card rowBetween"
-            to="/anime/friren-tv-2"
-            style={{ display: 'flex', alignItems: 'center', gap: 12 }}
-          >
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 700 }}>С чего начать?</div>
-              <div className="tiny muted">Фрирен 2 сезон — 8.84 за сезон, 10 серий</div>
-            </div>
-            <PlayIcon width={18} height={18} style={{ color: '#ff2e7e' }} />
-          </Link>
-        </div>
-      )}
 
       <ContinueWatching />
       <Today />

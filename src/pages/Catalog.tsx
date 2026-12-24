@@ -36,10 +36,10 @@ const years = Array.from(new Set(catalog.map((item) => item.year))).sort((a, b) 
 /** Ширина окна: на большом экране каталог удобнее в 4 колонки */
 function useWideLayout() {
   const [wide, setWide] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 700px)').matches,
   );
   useEffect(() => {
-    const mql = window.matchMedia('(min-width: 1100px)');
+    const mql = window.matchMedia('(min-width: 700px)');
     const onChange = () => setWide(mql.matches);
     mql.addEventListener('change', onChange);
     return () => mql.removeEventListener('change', onChange);
@@ -137,7 +137,9 @@ export function Catalog() {
         <div>
           <h1 className="pageTitle">Каталог</h1>
           <p className="pageSub">
-            {catalog.length} тайтлов · выбрано {results.length}
+            {results.length === catalog.length
+              ? `${catalog.length} тайтлов`
+              : `Найдено ${results.length} из ${catalog.length}`}
           </p>
         </div>
 
@@ -201,6 +203,20 @@ export function Catalog() {
           >
             Фильтры{activeFilters > 0 ? ` · ${activeFilters}` : ''}
           </button>
+
+          <select
+            className="select genreSelect"
+            value={genre}
+            onChange={(event) => setParam('genre', event.target.value || undefined)}
+            aria-label="Жанр"
+          >
+            <option value="">Все жанры</option>
+            {genreList.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
 
           <select
             className="select"

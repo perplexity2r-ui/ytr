@@ -612,44 +612,6 @@ select:focus-visible {
   background: var(--card-2);
 }
 
-@media (min-width: 620px) {
-  .hero__track {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    overflow: visible;
-  }
-
-  .heroCard {
-    flex: none;
-    aspect-ratio: 16 / 9;
-  }
-
-  .hero__dots {
-    display: none;
-  }
-
-  /* на широком экране не нужно листать: два главных тайтла в ряд,
-     остальные и так есть в подборках ниже */
-  .heroCard:nth-child(n + 3) {
-    display: none;
-  }
-
-  .heroCard__title {
-    font-size: 22px;
-  }
-}
-
-@media (min-width: 1000px) {
-  .heroCard {
-    aspect-ratio: 16 / 7.6;
-  }
-
-  .heroCard__title {
-    font-size: 25px;
-  }
-}
-
 .heroCard img {
   position: absolute;
   inset: 0;
@@ -1110,6 +1072,7 @@ section[id] {
 }
 
 .detail__poster {
+  position: relative;
   width: 108px;
   flex: 0 0 auto;
   aspect-ratio: 2 / 3;
@@ -1179,9 +1142,12 @@ section[id] {
 }
 
 .about--clamped {
+  /* Chrome иногда не обрезает -webkit-line-clamp внутри flex-контейнеров,
+     поэтому дополнительно ограничиваем высоту: 4 строки + паддинги */
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
+  max-height: calc(1.6em * 4 + 32px);
   overflow: hidden;
 }
 
@@ -1938,6 +1904,10 @@ section[id] {
   padding: 10px 0 2px;
 }
 
+.genreSelect {
+  display: none;
+}
+
 .catalogPage .grid {
   padding: 0;
 }
@@ -2123,6 +2093,33 @@ section[id] {
   .todayItem {
     width: calc(50% - 5px);
   }
+
+  /* постеры не растягиваются на пол-экрана: у каждой плотности свой потолок */
+  .grid > .poster {
+    width: 100%;
+    justify-self: center;
+  }
+
+  .grid--2 > .poster {
+    max-width: 320px;
+  }
+
+  .grid--3 > .poster {
+    max-width: 264px;
+  }
+
+  .grid--4 > .poster {
+    max-width: 214px;
+  }
+
+  /* на широком экране жанры — компактный селект, а не три строки чипов */
+  .catalogChips {
+    display: none;
+  }
+
+  .genreSelect {
+    display: block;
+  }
 }
 
 @media (min-width: 1000px) {
@@ -2143,6 +2140,7 @@ section[id] {
   }
 
   .app {
+    width: auto;
     margin: 0 0 0 var(--sidebar);
     max-width: none;
     padding-bottom: 40px;
@@ -2265,10 +2263,6 @@ section[id] {
     width: 152px;
   }
 
-  .heroCard__title {
-    font-size: 24px;
-  }
-
   .detailMini__inner {
     max-width: 1120px;
     padding-inline: 24px;
@@ -2342,4 +2336,69 @@ section[id] {
   .profileHead h1 {
     font-size: 22px;
   }
+}
+
+
+/* ─── герой: адаптив по ширине экрана ────────────────────── */
+
+@media (min-width: 620px) {
+  .hero__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    overflow: visible;
+  }
+
+  .heroCard {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero__dot {
+    display: none;
+  }
+
+  /* на широком экране листать не нужно: два главных тайтла в ряд,
+     остальные и так есть в подборках ниже */
+  .heroCard:nth-child(n + 3) {
+    display: none;
+  }
+
+  .heroCard__title {
+    font-size: 22px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .heroCard {
+    aspect-ratio: 16 / 7.6;
+  }
+
+  .heroCard__title {
+    font-size: 25px;
+  }
+}
+
+
+/* ─── мелкие постеры: компактные плашки ──────────────────── */
+
+@media (max-width: 760px) {
+  .grid .poster__badge--live,
+  .row .poster__badge--live {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    font-size: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 0;
+    box-shadow: 0 0 0 2px rgba(8, 6, 16, 0.65);
+    right: 8px;
+    top: 8px;
+  }
+}
+
+.linkBtn {
+  display: block;
+  margin-top: 6px;
 }
