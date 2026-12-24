@@ -92,6 +92,15 @@ p {
   margin: 0;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(139, 92, 255, 0.85);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 ::selection {
   background: rgba(255, 46, 126, 0.35);
 }
@@ -421,6 +430,11 @@ p {
 
 .poster__play:active {
   transform: scale(0.9);
+}
+
+.poster__progress {
+  z-index: 2;
+  pointer-events: none;
 }
 
 .poster:active .poster__media img {
@@ -801,6 +815,10 @@ p {
   padding: 6px 11px;
   font-size: 11.5px;
   color: #cfc8ea;
+}
+
+section[id] {
+  scroll-margin-top: calc(var(--safe-top) + 78px);
 }
 
 /* ─── карточки/прочее ────────────────────────────────────── */
@@ -1889,6 +1907,14 @@ p {
   padding: 10px 0 2px;
 }
 
+.catalogPage .grid {
+  padding: 0;
+}
+
+.catalogPage .resultCount {
+  padding: 12px 0 0;
+}
+
 .grid--2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -2050,8 +2076,17 @@ p {
     padding-bottom: 10px;
   }
 
+  .app > .topbar .brand {
+    display: none;
+  }
+
+  .app > .topbar {
+    justify-content: flex-start;
+  }
+
   .searchTrigger {
     display: flex;
+    min-width: 340px;
   }
 
   .topbar__searchIcon {
@@ -2177,5 +2212,53 @@ p {
     height: 420px;
     border-radius: 0 0 24px 24px;
     overflow: hidden;
+  }
+
+  .detail__poster {
+    width: 148px;
+  }
+
+  .detail__title {
+    font-size: 30px;
+    letter-spacing: -1px;
+    -webkit-line-clamp: 2;
+  }
+
+  .detail__metaRow {
+    font-size: 13px;
+  }
+
+  .detail__actions {
+    padding-top: 20px;
+  }
+
+  .detail__actions .btn:first-child {
+    flex: 0 0 auto;
+    min-width: 240px;
+  }
+
+  .scheduleList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scheduleRow {
+    padding: 12px;
+  }
+
+  .tabbar {
+    overflow-y: auto;
+  }
+
+  .stats {
+    max-width: 560px;
+  }
+
+  .avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .profileHead h1 {
+    font-size: 22px;
   }
 }
