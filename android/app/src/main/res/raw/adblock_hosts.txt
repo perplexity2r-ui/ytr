@@ -43,8 +43,10 @@ mytarget.com
 # Amazon Ads
 amazon-adsystem.com
 
-# Google IMA (VAST-прероллы). Если видео не стартует — закомментируйте строку
-imasdk.googleapis.com
+# Google IMA (VAST-прероллы). По умолчанию выключено: SDK рекламы иногда нужен
+# самому плееру для старта. Раскомментируйте, если видео играет и хочется резать
+# и Google-рекламу внутри плеера.
+# imasdk.googleapis.com
 
 # Аналитика и трекеры
 google-analytics.com
