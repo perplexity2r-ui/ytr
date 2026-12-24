@@ -26,6 +26,22 @@ export async function openExternal(url: string): Promise<void> {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+/**
+ * Открыть страницу Ani-Heart «внутри» приложения.
+ *
+ * В APK домены из server.allowNavigation (см. capacitor.config.ts) остаются в том же
+ * WebView, поэтому сайт, его плеер и вход открываются на весь экран приложения —
+ * системный браузер не запускается. В вебе и PWA увести чужой сайт внутрь нельзя
+ * (X-Frame-Options), поэтому там ссылка открывается в новой вкладке.
+ */
+export function openSite(url: string = 'https://ani-heart.com'): void {
+  if (isNativeApp()) {
+    window.location.assign(url);
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 /** Настройка системного статус-бара в нативной сборке. */
 export async function applyNativeTheme(): Promise<void> {
   if (!isNativeApp()) return;

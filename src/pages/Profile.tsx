@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { catalog, getAnime } from '../data/catalog';
 import { formatDate } from '../lib/format';
 import { haptic, useFavorites, useHistory, useSettings } from '../lib/storage';
-import { openExternal, isNativeApp } from '../lib/native';
+import { isNativeApp, openSite } from '../lib/native';
 import { useInstall } from '../lib/install';
 import { SmartThumb } from '../components/SmartImage';
 import {
@@ -168,11 +168,11 @@ export function Profile() {
           Меньше анимаций
           <span className={`switch${settings.reduceMotion ? ' switch--on' : ''}`} />
         </button>
-        <button className="listRow" onClick={() => void openExternal('https://ani-heart.com')}>
+        <button className="listRow" onClick={() => openSite('https://ani-heart.com')}>
           <span className="listRow__icon">
             <ExternalIcon width={16} height={16} />
           </span>
-          Открыть полную версию сайта
+          Полная версия сайта Ani-Heart
           <span className="listRow__chevron">›</span>
         </button>
       </div>

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getAnime } from '../data/catalog';
 import { watchUrl } from '../lib/format';
 import { haptic, useFavorites, useHistory } from '../lib/storage';
-import { isNativeApp, openExternal } from '../lib/native';
+import { isNativeApp, openSite } from '../lib/native';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -143,7 +143,9 @@ export function Player() {
               рекламу убирает блокировщик вроде uBlock Origin.
             </>
           )}{' '}
-          Если экран остаётся чёрным — откройте серию в браузере, история сохранится.
+          {isNativeApp()
+            ? 'Если экран остаётся чёрным — нажмите «Открыть серию на Ani-Heart»: сайт откроется внутри приложения.'
+            : 'Если экран остаётся чёрным — откройте серию в браузере, история сохранится.'}
         </span>
       </div>
 
@@ -163,9 +165,9 @@ export function Player() {
       )}
 
       <div className="pad" style={{ paddingBottom: 18 }}>
-        <button className="btn btn--block" onClick={() => void openExternal(src)}>
+        <button className="btn btn--block" onClick={() => openSite(src)}>
           <ExternalIcon width={16} height={16} />
-          Открыть серию на ani-heart.com
+          Открыть серию на Ani-Heart
         </button>
       </div>
 

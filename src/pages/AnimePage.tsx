@@ -10,7 +10,7 @@ import {
   watchUrl,
 } from '../lib/format';
 import { haptic, useFavorites, useHistory } from '../lib/storage';
-import { openExternal } from '../lib/native';
+import { isNativeApp, openExternal, openSite } from '../lib/native';
 import { SmartImage } from '../components/SmartImage';
 import { PosterCard } from '../components/PosterCard';
 import { Row, Section } from '../components/Section';
@@ -176,9 +176,9 @@ export function AnimePage() {
         </Link>
         <button
           className="btn"
-          onClick={() => void openExternal(watchUrl(anime.slug, startEpisode))}
-          aria-label="Открыть на сайте"
-          title="Открыть на сайте"
+          onClick={() => openSite(watchUrl(anime.slug, startEpisode))}
+          aria-label="Открыть на Ani-Heart"
+          title="Открыть на Ani-Heart"
         >
           <ExternalIcon width={16} height={16} />
         </button>
@@ -300,15 +300,17 @@ export function AnimePage() {
       )}
 
       <div className="pad" style={{ marginTop: 22 }}>
-        <button className="btn btn--block" onClick={() => void openExternal(animeUrl(anime.slug))}>
+        <button className="btn btn--block" onClick={() => openSite(animeUrl(anime.slug))}>
           <ExternalIcon width={16} height={16} />
-          Открыть страницу на ani-heart.com
+          Открыть страницу на Ani-Heart
         </button>
       </div>
 
       <p className="footerNote">
-        Если встроенный плеер не загрузился — откройте тайтл на сайте: он откроется во встроенном
-        браузере приложения.
+        Если встроенный плеер не загрузился — откройте тайтл на самом Ani-Heart:{' '}
+        {isNativeApp()
+          ? 'страница сайта откроется внутри приложения, без перехода в браузер.'
+          : 'в приложении для Android она откроется внутри приложения, в браузере — в новой вкладке.'}
       </p>
     </div>
   );

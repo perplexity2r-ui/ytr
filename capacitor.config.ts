@@ -19,6 +19,22 @@ const config: CapacitorConfig = {
   },
   server: {
     androidScheme: 'https',
+    /**
+     * Домены, которые открываются в самом WebView приложения, а не в системном браузере.
+     * Capacitor сравнивает хост целиком (маска без `*` поддомены не покрывает),
+     * поэтому домен и его поддомены перечислены отдельно.
+     * Так работают страницы ani-heart.com, их плеер и вход в аккаунт.
+     */
+    allowNavigation: [
+      'ani-heart.com',
+      '*.ani-heart.com',
+      'kodik.info',
+      '*.kodik.info',
+      'kodikplayer.com',
+      '*.kodikplayer.com',
+      'kodik.biz',
+      '*.kodik.biz',
+    ],
   },
   plugins: {
     SplashScreen: {
