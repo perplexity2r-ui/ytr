@@ -1,0 +1,54 @@
+# Ani-Heart Mobile — список блокировки рекламы и трекеров.
+# Один хост на строку. Домен блокирует и все свои поддомены.
+# Список можно дополнять: правьте этот файл и пересобирайте APK.
+# Если какая-то серия перестала запускаться — удалите подозрительную строку.
+
+# Google Ads / DoubleClick
+doubleclick.net
+googleadservices.com
+googlesyndication.com
+adservice.google.com
+2mdn.net
+
+# SSP / DSP и биржи
+adnxs.com
+adsrvr.org
+rubiconproject.com
+pubmatic.com
+openx.net
+casalemedia.com
+criteo.com
+criteo.net
+smartadserver.com
+adform.net
+yieldmo.com
+3lift.com
+sharethrough.com
+teads.tv
+spotxchange.com
+springserve.com
+tremorhub.com
+
+# Яндекс, VK, Mail.ru
+an.yandex.ru
+awaps.yandex.net
+adfox.ru
+adriver.ru
+adhigh.net
+ads.vk.com
+ad.mail.ru
+target.my.com
+mytarget.com
+
+# Amazon Ads
+amazon-adsystem.com
+
+# Google IMA (VAST-прероллы). Если видео не стартует — закомментируйте строку
+imasdk.googleapis.com
+
+# Аналитика и трекеры
+google-analytics.com
+googletagmanager.com
+mc.yandex.ru
+hotjar.com
+connect.facebook.net

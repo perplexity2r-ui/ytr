@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getAnime } from '../data/catalog';
 import { watchUrl } from '../lib/format';
 import { haptic, useFavorites, useHistory } from '../lib/storage';
-import { openExternal } from '../lib/native';
+import { isNativeApp, openExternal } from '../lib/native';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -130,8 +130,20 @@ export function Player() {
       <div className="player__hint">
         <InfoIcon />
         <span>
-          Встроенный плеер Ani-Heart (Kodik). Если экран остаётся чёрным — сайт блокирует
-          встраивание: откройте серию во встроенном браузере, история и закладки сохранятся.
+          {isNativeApp() ? (
+            <>
+              Плеер Ani-Heart (Kodik). Рекламные запросы блокируются на уровне приложения,
+              но собственные прероллы и оверлеи плеера могут остаться — их убирает только
+              сам сервис.
+            </>
+          ) : (
+            <>
+              Рекламу показывает сам плеер Kodik внутри встроенного фрейма — из веб-версии
+              её не убрать. В Android-приложении блокировка уже включена; в браузере
+              рекламу убирает блокировщик вроде uBlock Origin.
+            </>
+          )}{' '}
+          Если экран остаётся чёрным — откройте серию в браузере, история сохранится.
         </span>
       </div>
 
