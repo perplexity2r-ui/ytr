@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useFavorites, haptic } from '../lib/storage';
 import {
   CalendarIcon,
@@ -19,6 +19,11 @@ const tabs = [
   { to: '/profile', label: 'Профиль', icon: UserIcon, end: false },
 ];
 
+/** Экраны без общей шапки — у них своя навигация сверху. */
+const NO_TOPBAR = [/^\/anime\//, /^\/watch\//, /^\/search/];
+/** Экраны без нижней навигации — только полноэкранный плеер. */
+const NO_TABBAR = [/^\/watch\//];
+
 /** Индикатор отсутствия сети: каталог и закладки остаются доступны офлайн. */
 function useOnline() {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -35,23 +40,35 @@ function useOnline() {
   return online;
 }
 
-/** Маршруты, где нужен собственный заголовок вместо общей шапки. */
-const BARE_ROUTES = [/^\/anime\//, /^\/watch\//, /^\/search/];
-
 export function Layout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { favorites } = useFavorites();
-  const bare = BARE_ROUTES.some((re) => re.test(pathname));
+  const noTopbar = NO_TOPBAR.some((re) => re.test(pathname));
+  const noTabbar = NO_TABBAR.some((re) => re.test(pathname));
   const online = useOnline();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
 
+  // Горячая клавиша «/» открывает поиск — как в вебе, удобно с клавиатуры
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && /^(input|textarea|select)$/i.test(target.tagName)) return;
+      event.preventDefault();
+      navigate('/search');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navigate]);
+
   return (
     <>
-      <div className={`app${bare ? ' app--bare' : ''}`}>
-        {!bare && (
+      <div className={`app${noTabbar ? ' app--bare' : ''}`}>
+        {!noTopbar && (
           <header className="topbar">
             <Link className="brand" to="/" onClick={() => haptic(5)}>
               <span className="brand__mark">
@@ -62,24 +79,26 @@ export function Layout() {
                 <span className="brand__sub">аниме в озвучке</span>
               </span>
             </Link>
-            <Link className="icon-btn" to="/search" aria-label="Поиск" onClick={() => haptic(5)}>
-              <SearchIcon width={19} height={19} />
+
+            <Link className="searchTrigger" to="/search" onClick={() => haptic(5)}>
+              <SearchIcon width={17} height={17} />
+              <span>Поиск по каталогу</span>
+              <kbd>/</kbd>
             </Link>
+
             <Link
-              className="icon-btn"
-              to="/profile"
-              aria-label="Профиль"
+              className="icon-btn topbar__searchIcon"
+              to="/search"
+              aria-label="Поиск"
               onClick={() => haptic(5)}
             >
-              <UserIcon width={19} height={19} />
+              <SearchIcon width={19} height={19} />
             </Link>
           </header>
         )}
 
         {!online && (
-          <div className="offlinePill">
-            Нет сети — каталог и закладки работают офлайн
-          </div>
+          <div className="offlinePill">Нет сети — каталог и закладки работают офлайн</div>
         )}
 
         <main key={pathname} className="page">
@@ -87,8 +106,23 @@ export function Layout() {
         </main>
       </div>
 
-      {!bare && (
+      {!noTabbar && (
         <nav className="tabbar" aria-label="Навигация">
+          <div className="tabbar__brand">
+            <span className="brand__mark">
+              <LogoIcon />
+            </span>
+            <span className="brand__text">
+              <span className="brand__title">Ani-Heart</span>
+              <span className="brand__sub">аниме в озвучке</span>
+            </span>
+          </div>
+
+          <Link className="tabbar__search" to="/search" onClick={() => haptic(5)}>
+            <SearchIcon width={20} height={20} />
+            <span>Поиск</span>
+          </Link>
+
           {tabs.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}

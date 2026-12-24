@@ -57,6 +57,7 @@ const settingsStore = createStore<Settings>('aniheart:settings', {
   reduceMotion: false,
   haptics: true,
   openPlayerInApp: true,
+  catalogView: 'auto',
 });
 
 export interface HistoryEntry {
@@ -66,10 +67,14 @@ export interface HistoryEntry {
   at: number;
 }
 
+export type CatalogView = 'auto' | '2' | '3' | '4' | 'list';
+
 export interface Settings {
   reduceMotion: boolean;
   haptics: boolean;
   openPlayerInApp: boolean;
+  /** Как показывать каталог: авто (по ширине экрана), 2/3/4 в ряд или списком */
+  catalogView: CatalogView;
 }
 
 const FAVORITES_LIMIT = 300;

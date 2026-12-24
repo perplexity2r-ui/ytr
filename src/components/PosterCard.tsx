@@ -3,7 +3,7 @@ import type { Anime } from '../data/catalog';
 import { scoreLabel } from '../lib/format';
 import { haptic } from '../lib/storage';
 import { SmartImage } from './SmartImage';
-import { StarIcon } from './Icons';
+import { PlayIcon, StarIcon } from './Icons';
 
 interface Props {
   anime: Anime;
@@ -12,22 +12,34 @@ interface Props {
   eager?: boolean;
 }
 
+/**
+ * Постер тайтла: тап по обложке/названию — карточка тайтла,
+ * отдельная кнопка ▶ — сразу к просмотру (без лишнего перехода).
+ */
 export function PosterCard({ anime, caption, eager }: Props) {
   const score = scoreLabel(anime.score);
   const total = anime.episodesTotal;
   const out = anime.episodesOut ?? total;
   const progress = total && out ? Math.min(100, Math.round((out / total) * 100)) : null;
+  const lastEpisode = Math.max(1, anime.episodesOut ?? anime.episodesTotal ?? 1);
 
   return (
-    <Link className="poster" to={`/anime/${anime.slug}`} onClick={() => haptic(6)}>
+    <div className="poster">
       <div className="poster__media">
-        <SmartImage
-          src={anime.poster}
-          alt={`Постер аниме ${anime.title}`}
-          title={anime.title}
-          showInitials
-          eager={eager}
-        />
+        <Link
+          className="poster__link"
+          to={`/anime/${anime.slug}`}
+          aria-label={anime.title}
+          onClick={() => haptic(6)}
+        >
+          <SmartImage
+            src={anime.poster}
+            alt={`Постер аниме ${anime.title}`}
+            title={anime.title}
+            showInitials
+            eager={eager}
+          />
+        </Link>
 
         {score && (
           <span className="poster__score">
@@ -48,11 +60,23 @@ export function PosterCard({ anime, caption, eager }: Props) {
             <span style={{ width: `${progress}%` }} />
           </div>
         )}
+
+        <Link
+          className="poster__play"
+          to={`/watch/${anime.slug}/${lastEpisode}`}
+          aria-label={`Смотреть ${anime.title}`}
+          onClick={() => haptic(8)}
+        >
+          <PlayIcon width={15} height={15} />
+        </Link>
       </div>
-      <div className="poster__title">{anime.title}</div>
+
+      <Link className="poster__title" to={`/anime/${anime.slug}`} onClick={() => haptic(6)}>
+        {anime.title}
+      </Link>
       <div className="poster__meta">
         {anime.kind} · {anime.year}
       </div>
-    </Link>
+    </div>
   );
 }

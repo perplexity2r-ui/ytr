@@ -178,3 +178,35 @@ export const EyeIcon = (p: IconProps) => (
     <circle cx="12" cy="12" r="2.6" />
   </svg>
 );
+
+export const Grid2Icon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="3.4" y="4" width="7.6" height="16" rx="2.2" />
+    <rect x="13" y="4" width="7.6" height="16" rx="2.2" />
+  </svg>
+);
+
+export const Grid3Icon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="2.8" y="4" width="5.4" height="16" rx="1.9" />
+    <rect x="9.3" y="4" width="5.4" height="16" rx="1.9" />
+    <rect x="15.8" y="4" width="5.4" height="16" rx="1.9" />
+  </svg>
+);
+
+export const Grid4Icon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="2.4" y="4" width="4" height="16" rx="1.6" />
+    <rect x="7.5" y="4" width="4" height="16" rx="1.6" />
+    <rect x="12.6" y="4" width="4" height="16" rx="1.6" />
+    <rect x="17.7" y="4" width="4" height="16" rx="1.6" />
+  </svg>
+);
+
+export const ListViewIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4.4" width="4.4" height="6" rx="1.4" />
+    <rect x="3" y="13.6" width="4.4" height="6" rx="1.4" />
+    <path d="M10.4 6.2h10.2M10.4 9.6h7.6M10.4 15.4h10.2M10.4 18.8h7.6" />
+  </svg>
+);

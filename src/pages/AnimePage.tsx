@@ -1,8 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getAnime, similarTo, statusLabel } from '../data/catalog';
-import { animeUrl, episodeLabelShort, episodeTitle, progressLabel, scoreLabel, watchUrl } from '../lib/format';
-import { haptic, useFavorites } from '../lib/storage';
+import {
+  animeUrl,
+  episodeLabelShort,
+  episodeTitle,
+  progressLabel,
+  scoreLabel,
+  watchUrl,
+} from '../lib/format';
+import { haptic, useFavorites, useHistory } from '../lib/storage';
 import { openExternal } from '../lib/native';
 import { SmartImage } from '../components/SmartImage';
 import { PosterCard } from '../components/PosterCard';
@@ -22,13 +29,28 @@ export function AnimePage() {
   const navigate = useNavigate();
   const anime = slug ? getAnime(slug) : undefined;
   const [expanded, setExpanded] = useState(false);
+  const [stuck, setStuck] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const { isFavorite, toggle } = useFavorites();
+  const { history } = useHistory();
 
   useEffect(() => {
     if (anime) document.title = `${anime.title} — Ani-Heart`;
     return () => {
       document.title = 'Ani-Heart — аниме в озвучке';
     };
+  }, [anime]);
+
+  // Компактная панель с названием и кнопкой «Смотреть» при прокрутке
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting), {
+      rootMargin: '-4px 0px 0px 0px',
+      threshold: 0,
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [anime]);
 
   if (!anime) {
@@ -45,9 +67,12 @@ export function AnimePage() {
 
   const favorite = isFavorite(anime.slug);
   const score = scoreLabel(anime.score);
-  const startEpisode = anime.episodesOut ?? anime.episodesTotal ?? 0;
+  const resume = history.find((entry) => entry.slug === anime.slug);
+  const lastEpisode = anime.episodesOut ?? anime.episodesTotal ?? 0;
+  const startEpisode = Math.max(1, resume?.episode ?? lastEpisode ?? 1);
   const episodes = anime.episodes ?? [];
   const similar = similarTo(anime);
+  const watchHref = `/watch/${anime.slug}/${startEpisode}`;
 
   const share = async () => {
     const url = animeUrl(anime.slug);
@@ -65,6 +90,18 @@ export function AnimePage() {
 
   return (
     <div>
+      <div className={`detailMini${stuck ? ' detailMini--on' : ''}`}>
+        <div className="detailMini__inner">
+          <button className="icon-btn" aria-label="Назад" onClick={() => navigate(-1)}>
+            <ChevronLeftIcon width={19} height={19} />
+          </button>
+          <span className="detailMini__title">{anime.title}</span>
+          <Link className="btn btn--primary btn--sm" to={watchHref} onClick={() => haptic(8)}>
+            <PlayIcon width={13} height={13} /> Смотреть
+          </Link>
+        </div>
+      </div>
+
       <div className="detail__hero">
         <div className="detail__backdrop">
           <SmartImage src={anime.poster} alt="" title={anime.title} eager />
@@ -122,27 +159,31 @@ export function AnimePage() {
       </div>
 
       <div className="detail__actions">
-        <Link
-          className="btn btn--primary"
-          to={`/watch/${anime.slug}/${Math.max(1, startEpisode || 1)}`}
-        >
+        <Link className="btn btn--primary" to={watchHref} onClick={() => haptic(8)}>
           <PlayIcon width={15} height={15} />
-          Смотреть
-          {startEpisode > 1 ? ` · ${episodeLabelShort(startEpisode)}` : ''}
+          {resume ? `Продолжить · ${episodeLabelShort(resume.episode)}` : 'Смотреть'}
+          {!resume && startEpisode > 1 ? ` · ${episodeLabelShort(startEpisode)}` : ''}
         </Link>
         <button
           className="btn"
-          onClick={() => void openExternal(watchUrl(anime.slug, startEpisode || undefined))}
+          onClick={() => void openExternal(watchUrl(anime.slug, startEpisode))}
           aria-label="Открыть на сайте"
+          title="Открыть на сайте"
         >
           <ExternalIcon width={16} height={16} />
         </button>
       </div>
 
+      <div ref={sentinelRef} className="detailSentinel" />
+
       {anime.genres && anime.genres.length > 0 && (
         <div className="chips no-scrollbar" style={{ padding: '14px 16px 0' }}>
           {anime.genres.map((genre) => (
-            <Link key={genre} className="chip chip--tag" to={`/catalog?genre=${encodeURIComponent(genre)}`}>
+            <Link
+              key={genre}
+              className="chip chip--tag"
+              to={`/catalog?genre=${encodeURIComponent(genre)}`}
+            >
               {genre}
             </Link>
           ))}
@@ -185,19 +226,20 @@ export function AnimePage() {
             <dd>{anime.country}</dd>
           </div>
         )}
-        <div className="metaRow">
-          <dt>Плеер</dt>
-          <dd>Ani-Heart · Kodik · до 1080p</dd>
-        </div>
       </dl>
 
       {episodes.length > 0 && (
-        <Section title="Эпизоды" badge={`${episodes.length}`} to={`/watch/${anime.slug}/${Math.max(1, startEpisode || 1)}`} linkText="Смотреть">
+        <Section
+          title="Эпизоды"
+          badge={`${episodes.length}`}
+          to={watchHref}
+          linkText="Смотреть"
+        >
           <div className="episodes">
             {episodes.slice(0, 12).map((episode) => (
               <Link
                 key={episode.number}
-                className="episode"
+                className={`episode${resume?.episode === episode.number ? ' episode--current' : ''}`}
                 to={`/watch/${anime.slug}/${episode.number}`}
                 onClick={() => haptic(6)}
               >
@@ -233,7 +275,10 @@ export function AnimePage() {
       )}
 
       {similar.length > 0 && (
-        <Section title="Похожие аниме" to={`/catalog?genre=${encodeURIComponent(similar[0].genres?.[0] ?? '')}`}>
+        <Section
+          title="Похожие аниме"
+          to={`/catalog?genre=${encodeURIComponent(similar[0].genres?.[0] ?? '')}`}
+        >
           <Row>
             {similar.map((item) => (
               <PosterCard key={item.slug} anime={item} />
@@ -243,10 +288,7 @@ export function AnimePage() {
       )}
 
       <div className="pad" style={{ marginTop: 22 }}>
-        <button
-          className="btn btn--block"
-          onClick={() => void openExternal(animeUrl(anime.slug))}
-        >
+        <button className="btn btn--block" onClick={() => void openExternal(animeUrl(anime.slug))}>
           <ExternalIcon width={16} height={16} />
           Открыть страницу на ani-heart.com
         </button>
