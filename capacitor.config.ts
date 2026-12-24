@@ -1,42 +1,19 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 /**
- * Конфиг нативной оболочки (Android / iOS).
- * Сборка APK:  npx cap add android && npm run cap:android
- * Сборка iOS:  npx cap add ios && npm run cap:ios
- */
-
-/** Переменные окружения читаем безопасно: файл исполняет CLI Capacitor в Node. */
-const env =
-  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
-
-/**
- * По умолчанию APK — обёртка над самим сайтом: приложение стартует сразу с
- * https://ani-heart.com в своём WebView (не в браузере), со всем их функционалом:
- * плеер, вход в аккаунт, закладки сайта.
+ * Конфиг нативного приложения (Android / iOS).
  *
- * ANIHEART_CLIENT=1 при сборке возвращает наш клиент (каталог, расписание, закладки),
- * а сайт открывается по кнопке «Открыть на Ani-Heart» внутри того же WebView.
+ * Приложение — это сам сайт Ani-Heart: при запуске WebView открывает
+ * https://ani-heart.com со всем их функционалом (плеер, вход в аккаунт, закладки,
+ * комментарии). Нашей вёрстки в APK нет, webDir указывает на мини-страницу
+ * на случай, если сайт не открылся.
+ *
+ * Сборка APK: npm run cap:sync → cd android && ./gradlew assembleDebug
  */
-const CLIENT_MODE = env.ANIHEART_CLIENT === '1';
-const SITE = 'https://ani-heart.com';
-
-/** Домены, которые остаются внутри WebView, а не уходят в системный браузер. */
-const ALLOWED_HOSTS = [
-  'ani-heart.com',
-  '*.ani-heart.com',
-  'kodik.info',
-  '*.kodik.info',
-  'kodikplayer.com',
-  '*.kodikplayer.com',
-  'kodik.biz',
-  '*.kodik.biz',
-];
-
 const config: CapacitorConfig = {
   appId: 'com.aniheart.app',
   appName: 'Ani-Heart',
-  webDir: 'dist',
+  webDir: 'www',
   android: {
     allowMixedContent: false,
     backgroundColor: '#07060d',
@@ -45,22 +22,26 @@ const config: CapacitorConfig = {
     contentInset: 'always',
     backgroundColor: '#07060d',
   },
-  server: CLIENT_MODE
-    ? {
-        androidScheme: 'https',
-        /**
-         * Домены, которые открываются в самом WebView приложения, а не в системном браузере.
-         * Capacitor сравнивает хост целиком (маска без `*` поддомены не покрывает),
-         * поэтому домен и его поддомены перечислены отдельно.
-         */
-        allowNavigation: ALLOWED_HOSTS,
-      }
-    : {
-        // Обёртка: приложение открывается сразу с сайта Ani-Heart.
-        url: SITE,
-        cleartext: false,
-        allowNavigation: ALLOWED_HOSTS,
-      },
+  server: {
+    // Приложение открывается сразу с сайта, а не с локальной страницы.
+    url: 'https://ani-heart.com',
+    cleartext: false,
+    /**
+     * Домены, которые остаются внутри WebView, а не уходят в системный браузер:
+     * сам сайт и плеер Kodik. Пустой список не нужен — без него переходы внутри
+     * сайта всё равно остаются в приложении, а это подстраховка для плеера.
+     */
+    allowNavigation: [
+      'ani-heart.com',
+      '*.ani-heart.com',
+      'kodik.info',
+      '*.kodik.info',
+      'kodikplayer.com',
+      '*.kodikplayer.com',
+      'kodik.biz',
+      '*.kodik.biz',
+    ],
+  },
   plugins: {
     SplashScreen: {
       launchAutoHide: true,
