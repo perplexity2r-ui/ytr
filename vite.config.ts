@@ -10,6 +10,8 @@ export default defineConfig({
     // Превью открывается с произвольного хоста вида https://<port>-<id>.e2b.app
     allowedHosts: true,
     cors: true,
+    // синхронизированная нативная сборка не должна триггерить HMR
+    watch: { ignored: ['**/android/**', '**/dist/**', '**/ios/**'] },
   },
   preview: {
     host: '0.0.0.0',
