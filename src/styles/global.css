@@ -602,9 +602,9 @@ select:focus-visible {
 
 .heroCard {
   position: relative;
-  flex: 0 0 82%;
+  flex: 0 0 88%;
   scroll-snap-align: center;
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 16 / 11;
   border-radius: 24px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -612,10 +612,41 @@ select:focus-visible {
   background: var(--card-2);
 }
 
-@media (min-width: 560px) {
+@media (min-width: 620px) {
+  .hero__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    overflow: visible;
+  }
+
   .heroCard {
-    flex-basis: 52%;
-    aspect-ratio: 16 / 11;
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero__dots {
+    display: none;
+  }
+
+  /* на широком экране не нужно листать: два главных тайтла в ряд,
+     остальные и так есть в подборках ниже */
+  .heroCard:nth-child(n + 3) {
+    display: none;
+  }
+
+  .heroCard__title {
+    font-size: 22px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .heroCard {
+    aspect-ratio: 16 / 7.6;
+  }
+
+  .heroCard__title {
+    font-size: 25px;
   }
 }
 
@@ -2049,6 +2080,61 @@ section[id] {
   text-overflow: ellipsis;
 }
 
+/* ─── планшет и узкие окна: плотнее и без обрезаний ──────── */
+
+@media (min-width: 700px) {
+  .app {
+    max-width: 940px;
+  }
+
+  .tabbar {
+    max-width: 940px;
+  }
+
+  .searchTrigger {
+    display: flex;
+    min-width: 260px;
+  }
+
+  .topbar__searchIcon {
+    display: none;
+  }
+
+  .row {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 16px 14px;
+  }
+
+  .row .poster {
+    width: 146px;
+  }
+
+  .grid {
+    padding: 0 16px;
+    gap: 16px 14px;
+  }
+
+  .todayStrip {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .todayItem {
+    width: calc(50% - 5px);
+  }
+}
+
+@media (min-width: 1000px) {
+  .todayItem {
+    width: calc(33.333% - 7px);
+  }
+
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ─── десктоп: боковая навигация вместо нижней ───────────── */
 
 @media (min-width: 1100px) {
@@ -2176,12 +2262,7 @@ section[id] {
   }
 
   .row .poster {
-    width: 150px;
-  }
-
-  .heroCard {
-    flex-basis: 46%;
-    aspect-ratio: 16 / 10;
+    width: 152px;
   }
 
   .heroCard__title {
