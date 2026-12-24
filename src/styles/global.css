@@ -242,9 +242,10 @@ select:focus-visible {
   grid-template-columns: repeat(5, 1fr);
   gap: 2px;
   padding: 8px 10px calc(var(--safe-bottom) + 8px);
-  background: rgba(10, 8, 18, 0.82);
-  backdrop-filter: blur(20px) saturate(140%);
+  background: rgba(9, 7, 16, 0.94);
+  backdrop-filter: blur(22px) saturate(140%);
   border-top: 1px solid var(--line);
+  box-shadow: 0 -12px 30px -18px rgba(0, 0, 0, 0.9);
 }
 
 .tab {
