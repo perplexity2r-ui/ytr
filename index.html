@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>РИМАН-4D // пролог (демо)</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --cyan:#22d3ee; --cyan-dim:#0e7490; --red:#fb7185; --amber:#fbbf24;
+    --bg:#070b16; --panel:rgba(7,12,26,.82);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+    font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;color:#cfe9ff;
+    user-select:none;-webkit-user-select:none}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+  .panel{background:var(--panel);border:1px solid rgba(34,211,238,.25);border-radius:8px;
+    padding:10px 14px;backdrop-filter:blur(4px)}
+  #title{position:absolute;top:14px;left:14px}
+  #title h1{font-size:15px;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 12px rgba(34,211,238,.7)}
+  #title p{font-size:11px;color:#8fb7d8;margin-top:4px;max-width:340px;line-height:1.5}
+  #stats{position:absolute;top:14px;right:14px;text-align:right;font-size:12px;line-height:1.7}
+  #stats .k{color:#7aa7c7} #stats .v{color:#eaf6ff}
+  #kappaPos{color:#a5f3fc} #kappaZero{color:#94a3b8} #kappaNeg{color:#fda4af}
+
+  #controls{position:absolute;left:14px;bottom:14px;font-size:11px;line-height:1.8;color:#9fc3de}
+  #controls b{color:var(--cyan);display:inline-block;min-width:118px}
+  #hint{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);max-width:640px;
+    text-align:center;font-size:13px;color:#eaf6ff;padding:10px 18px;display:none;
+    border-color:rgba(251,191,36,.5);color:#fde68a}
+  #crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;
+    border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  #crosshair::after{content:"";position:absolute;inset:-9px;border:1px solid rgba(34,211,238,.4);border-radius:50%}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .12s;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(34,211,238,.28) 100%)}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;background:rgba(103,232,249,.22)}
+  #dmg{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;
+    background:radial-gradient(ellipse at center,transparent 50%,rgba(251,113,133,.45) 100%)}
+
+  /* ---------- Overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;background:rgba(4,7,16,.78);backdrop-filter:blur(6px);cursor:pointer;text-align:center}
+  .overlay h2{font-size:34px;letter-spacing:6px;color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.8);margin-bottom:14px}
+  .overlay .sub{font-size:13px;color:#9fc3de;max-width:620px;line-height:1.9;margin-bottom:18px;padding:0 20px}
+  .overlay .keys{font-size:12px;color:#cfe9ff;line-height:2.1;margin-bottom:22px}
+  .overlay .keys b{color:var(--amber);display:inline-block;min-width:150px;text-align:right;margin-right:10px}
+  .overlay .cta{font-size:15px;color:#fff;border:1px solid var(--cyan);padding:12px 34px;border-radius:6px;
+    letter-spacing:3px;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 8px rgba(34,211,238,.4)}50%{box-shadow:0 0 26px rgba(34,211,238,.9)}}
+  #win{display:none}
+  #win h2{color:#4ade80;text-shadow:0 0 24px rgba(74,222,128,.8)}
+  #pause{display:none}
+  #pause h2{color:#fbbf24;text-shadow:0 0 24px rgba(251,191,36,.7)}
+  .hidden{display:none !important}
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="vignette"></div>
+<div id="flash"></div>
+<div id="dmg"></div>
+
+<div id="hud">
+  <div id="title" class="panel">
+    <h1>РИМАН-4D // ПРОЛОГ</h1>
+    <p>Демо: 3D от первого лица + время как 4-е измерение.
+    Искривляйте пространство (риманова кривизна) и перематывайте время,
+    чтобы открыть портал.</p>
+  </div>
+  <div id="stats" class="panel">
+    <div><span class="k">t&nbsp;=&nbsp;</span><span class="v" id="statT">0.0</span><span class="k"> с</span></div>
+    <div><span class="k">время игрока&nbsp;=&nbsp;</span><span class="v" id="statClock">0.0</span><span class="k"> с</span></div>
+    <div><span class="k">кривизна κ&nbsp;=&nbsp;</span><span class="v" id="statKappa">0</span></div>
+    <div><span class="k">призрак&nbsp;=&nbsp;</span><span class="v" id="statGhost">—</span></div>
+  </div>
+  <div id="controls" class="panel">
+    <div><b>WASD / мышь</b> движение и обзор</div>
+    <div><b>Пробел</b> прыжок &nbsp; <b>Shift</b> бег</div>
+    <div><b>F / G (зажать)</b> выгнуть пространство вверх / вниз</div>
+    <div><b>T</b> перемотать время на 8 с (призрак)</div>
+    <div><b>← →</b> поворот с клавиатуры &nbsp; <b>R</b> заново</div>
+  </div>
+  <div id="hint" class="panel"></div>
+  <div id="crosshair"></div>
+</div>
+
+<div id="start" class="overlay">
+  <h2>РИМАН-4D</h2>
+  <div class="sub">
+    Вы — точка в четырёхмерном пространстве-времени. Три измерения — вокруг вас,
+    четвёртое — время, по которому можно ходить.<br><br>
+    Цель демо: <b style="color:#22d3ee">открыть портал</b> за дальней расщелиной.
+    Портал отвечает, только когда <b style="color:#22d3ee">обе временные плиты активны одновременно</b> —
+    а плиты удерживаются лишь пока на них кто-то стоит.
+    Поднимите мост через расщелину, искривив пространство, и используйте
+    <b style="color:#fbbf24">призрака из прошлого</b>, чтобы держать одну плиту, пока вы бежите к другой.
+  </div>
+  <div class="keys">
+    <div><b>WASD + мышь</b> движение, обзор (клик — захват курсора; можно и зажать ЛКМ)</div>
+    <div><b>Пробел / Shift</b> прыжок / бег</div>
+    <div><b>F / G зажать</b> поднять / опустить пространство под прицелом</div>
+    <div><b>T</b> перемотка времени на 8 секунд — ваш призрак повторит путь</div>
+    <div><b>R</b> начать уровень заново</div>
+  </div>
+  <div class="cta">КЛИК — ИГРАТЬ</div>
+</div>
+
+<div id="pause" class="overlay">
+  <h2>ПАУЗА</h2>
+  <div class="sub">Курсор освобождён. Кликните, чтобы вернуться в пространство-время.</div>
+  <div class="cta">КЛИК — ПРОДОЛЖИТЬ</div>
+</div>
+
+<div id="win" class="overlay">
+  <h2>ПОРТАЛ ПРОЙДЕН</h2>
+  <div class="sub" id="winText">Вы прошли демо. Пространство искривлено, время перемотано.</div>
+  <div class="cta">R — ИГРАТЬ СНОВА</div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
