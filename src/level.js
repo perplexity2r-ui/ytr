@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// ---------- Уровень: временные плиты, портал, подсказки ----------
+// ---------- Уровень: временные плиты, портал, осколки, подсказки ----------
 export class Level {
   constructor(scene, terrain) {
     this.scene = scene;
@@ -8,11 +8,34 @@ export class Level {
     this.unlocked = false;
     this.won = false;
     this.hintsShown = new Set();
+    this.ghostUsedOnce = false;
+    this.collectedShards = 0;
+
+    // --- осколки времени (необязательные collectibles) ---
+    this.shards = [
+      { x: 18, z: -18 },
+      { x: -18, z: 24 },
+      { x: -40, z: -22 },
+    ].map((s) => ({
+      ...s,
+      collected: false,
+      mesh: new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.55),
+        new THREE.MeshStandardMaterial({
+          color: 0x164e63, emissive: new THREE.Color(0x22d3ee), emissiveIntensity: 1.6,
+          roughness: 0.25, metalness: 0.7,
+        })
+      ),
+    }));
+    for (const s of this.shards) {
+      s.mesh.position.set(s.x, terrain.sampleHeight(s.x, s.z) + 1.2, s.z);
+      scene.add(s.mesh);
+    }
 
     // --- временные плиты ---
     this.plates = [
-      { x: -28, z: -14, radius: 2.2, active: false, ghostOn: false, mesh: null, light: null },
-      { x: -28, z: 14, radius: 2.2, active: false, ghostOn: false, mesh: null, light: null },
+      { x: -28, z: -14, radius: 2.2, active: false, wasActive: false, ghostOn: false, mesh: null, ring: null, light: null },
+      { x: -28, z: 14, radius: 2.2, active: false, wasActive: false, ghostOn: false, mesh: null, ring: null, light: null },
     ];
     for (const p of this.plates) {
       const gY = terrain.sampleHeight(p.x, p.z);
@@ -40,7 +63,7 @@ export class Level {
     }
 
     // --- портал ---
-    this.portal = { x: -48, z: 0, radius: 2.4, mesh: null, disc: null, light: null };
+    this.portal = { x: -48, z: 0, radius: 2.4, group: null, torus: null, disc: null, light: null };
     const gY = terrain.sampleHeight(this.portal.x, this.portal.z);
     const group = new THREE.Group();
     group.position.set(this.portal.x, gY + 2.3, this.portal.z);
@@ -90,14 +113,29 @@ export class Level {
         text: 'Призрак повторяет ваши последние 8 секунд и умеет наступать на плиты. Действуйте быстро — он исчезает!',
       },
     ];
-    this.ghostUsedOnce = false;
   }
 
   plateGroundY(p) {
     return this.terrain.sampleHeight(p.x, p.z);
   }
 
-  update(dt, t, player, ghostActive) {
+  update(dt, t, player) {
+    // осколки времени: вращение, левитация, сбор
+    for (const s of this.shards) {
+      if (s.collected) continue;
+      s.mesh.rotation.y += dt * 2;
+      s.mesh.rotation.x = Math.sin(t * 1.3 + s.x) * 0.3;
+      s.mesh.position.y = this.terrain.sampleHeight(s.x, s.z) + 1.2 + Math.sin(t * 2 + s.z) * 0.25;
+      const dx = player.pos.x - s.x, dz = player.pos.z - s.z;
+      const dy = player.pos.y + 1 - s.mesh.position.y;
+      if (dx * dx + dz * dz + dy * dy < 1.9 * 1.9) {
+        s.collected = true;
+        s.mesh.visible = false;
+        this.collectedShards++;
+        if (this.onShard) this.onShard(this.collectedShards, this.shards.length);
+      }
+    }
+
     // плиты следуют за деформацией поверхности
     for (const p of this.plates) {
       const gy = this.plateGroundY(p);
@@ -109,6 +147,8 @@ export class Level {
       p.active = playerOn || p.ghostOn;
       p.ghostOn = false;
       const on = p.active;
+      if (on !== p.wasActive && this.onPlate) this.onPlate(p, on);
+      p.wasActive = on;
       p.mesh.material.emissive.setHex(on ? 0x22d3ee : 0x881337);
       p.mesh.material.emissiveIntensity = on ? 2.2 : 0.8;
       p.ring.material.color.setHex(on ? 0x67e8f9 : 0xfb7185);
@@ -120,6 +160,7 @@ export class Level {
     const allActive = this.plates.every((p) => p.active);
     if (allActive && !this.unlocked) {
       this.unlocked = true;
+      if (this.onUnlock) this.onUnlock();
     }
     const un = this.unlocked;
     const col = un ? 0x22d3ee : 0xfb7185;
@@ -147,7 +188,7 @@ export class Level {
       for (const h of this.hints) {
         if (!this.hintsShown.has(h.id) && h.cond(player)) {
           this.hintsShown.add(h.id);
-          this.onHint && this.onHint(h.text);
+          if (this.onHint) this.onHint(h.text);
         }
       }
     }
@@ -158,6 +199,8 @@ export class Level {
     this.won = false;
     this.hintsShown.clear();
     this.ghostUsedOnce = false;
-    for (const p of this.plates) { p.active = false; p.ghostOn = false; }
+    this.collectedShards = 0;
+    for (const p of this.plates) { p.active = false; p.ghostOn = false; p.wasActive = false; }
+    for (const s of this.shards) { s.collected = false; s.mesh.visible = true; }
   }
 }

@@ -18,6 +18,7 @@ export class Player {
     this.eyeHeight = 1.6;
     this.radius = 0.4;
     this.respawnCount = 0;
+    this.bobPhase = 0;
   }
 
   respawn() {
@@ -32,6 +33,7 @@ export class Player {
   reset() {
     this.respawn();
     this.respawnCount = 0;
+    this.bobPhase = 0;
   }
 
   addLook(dx, dy) {
@@ -55,14 +57,15 @@ export class Player {
     if (this.keys['ArrowRight']) this.yaw -= 1.9 * dt;
 
     // движение (аркадное, сразу со скоростью)
-    const speed = this.keys['ShiftLeft'] || this.keys['ShiftRight'] ? 13 : 9;
-    const f = { x: -Math.sin(this.yaw), z: -Math.cos(this.yaw) };
-    const r = { x: Math.cos(this.yaw), z: -Math.sin(this.yaw) };
+    const sprinting = !!(this.keys['ShiftLeft'] || this.keys['ShiftRight']);
+    const speed = sprinting ? 13 : 9;
+    const f = { x: -Math.sin(this.yaw), z: -Math.cos(this.yaw) }; // вперёд
+    const r = { x: Math.cos(this.yaw), z: -Math.sin(this.yaw) };  // вправо
     let mx = 0, mz = 0;
-    if (this.keys['KeyW']) mz -= 1;
-    if (this.keys['KeyS']) mz += 1;
-    if (this.keys['KeyA']) mx -= 1;
-    if (this.keys['KeyD']) mx += 1;
+    if (this.keys['KeyW']) mz += 1;  // W — вперёд
+    if (this.keys['KeyS']) mz -= 1;  // S — назад
+    if (this.keys['KeyA']) mx -= 1;  // A — влево
+    if (this.keys['KeyD']) mx += 1;  // D — вправо
     const len = Math.hypot(mx, mz);
     if (len > 0) {
       mx /= len; mz /= len;
@@ -97,11 +100,20 @@ export class Player {
     // падение в пустоту
     if (this.pos.y < -25) this.respawn();
 
-    // камера
-    this.camera.position.set(this.pos.x, this.pos.y + this.eyeHeight, this.pos.z);
+    // камера: head-bob, крен при стрейфе, FOV-рывок при беге
+    const moving = len > 0;
+    const sprint = sprinting && moving;
+    if (this.onGround && moving) this.bobPhase += dt * (sprint ? 12 : 8.5);
+    const bob = Math.sin(this.bobPhase * 2) * 0.055;
+    this.camera.position.set(this.pos.x, this.pos.y + this.eyeHeight + bob, this.pos.z);
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch;
-    this.camera.rotation.z = 0;
+    this.camera.rotation.z = Math.sin(this.bobPhase) * 0.006 - mx * 0.018;
+    const targetFov = sprint ? 82 : 72;
+    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+      this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, dt * 8);
+      this.camera.updateProjectionMatrix();
+    }
   }
 }

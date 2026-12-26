@@ -3,6 +3,7 @@ import { Terrain } from './terrain.js';
 import { Player } from './player.js';
 import { TimeField, REWIND_WINDOW } from './timefield.js';
 import { Level } from './level.js';
+import { Sfx } from './sfx.js';
 
 // ================= Базовая сцена =================
 const app = document.getElementById('app');
@@ -59,6 +60,18 @@ const player = new Player(camera, terrain);
 player.respawn();
 const timefield = new TimeField(scene);
 const level = new Level(scene, terrain);
+const sfx = new Sfx();
+
+// события уровня -> звук и подсказки
+level.onPlate = (p, on) => sfx.plate(on);
+level.onUnlock = () => {
+  sfx.unlock();
+  if (level.onHint) level.onHint('ПОРТАЛ ОТКРЫТ! Доберитесь до него, пока призрак держит плиту.');
+};
+level.onShard = (n, total) => {
+  sfx.shard();
+  if (n === total && level.onHint) level.onHint('Все осколки времени собраны!');
+};
 
 // кольцо-целеуказатель для искривления пространства
 const aimRing = new THREE.Mesh(
@@ -72,6 +85,7 @@ scene.add(aimRing);
 // ================= HUD =================
 const $ = (id) => document.getElementById(id);
 const elT = $('statT'), elClock = $('statClock'), elKappa = $('statKappa'), elGhost = $('statGhost');
+const elPlates = $('statPlates'), elPortal = $('statPortal'), elShards = $('statShards');
 const elHint = $('hint'), elFlash = $('flash'), elDmg = $('dmg'), elVig = $('vignette');
 const ovStart = $('start'), ovPause = $('pause'), ovWin = $('win'), winText = $('winText');
 
@@ -99,9 +113,12 @@ let startTime = 0;
 let elapsed = 0;
 let kappaTimer = 0;
 let normalsCounter = 0;
+let airTime = 0;
 
 function startGame() {
   started = true;
+  sfx.init();
+  sfx.resume();
   ovStart.classList.add('hidden');
   ovPause.classList.add('hidden');
   if (!startTime) startTime = performance.now();
@@ -118,7 +135,7 @@ function lockPointer() {
 }
 
 ovStart.addEventListener('click', startGame);
-ovPause.addEventListener('click', () => { ovPause.classList.add('hidden'); lockPointer(); });
+ovPause.addEventListener('click', () => { sfx.resume(); ovPause.classList.add('hidden'); lockPointer(); });
 ovWin.addEventListener('click', () => { if (won) restart(); });
 
 document.addEventListener('pointerlockchange', () => {
@@ -138,16 +155,20 @@ function restart() {
   won = false;
   startTime = performance.now();
   elapsed = 0;
+  airTime = 0;
   ovWin.style.display = 'none';
   ovWin.classList.add('hidden');
-  flash(elVig, 400);
+  flash(elFlash, 400);
 }
 
 function winGame() {
   won = true;
   level.won = true;
   elapsed = (performance.now() - startTime) / 1000;
-  winText.textContent = `Вы прошли демо за ${elapsed.toFixed(1)} с. Пространство было искривлено, время — перемотано. Нажмите R или кликните, чтобы сыграть снова.`;
+  sfx.win();
+  winText.textContent =
+    `Вы прошли демо за ${elapsed.toFixed(1)} с. Осколков времени собрано: ${level.collectedShards}/${level.shards.length}. ` +
+    `Пространство было искривлено, время — перемотано. Нажмите R или кликните, чтобы сыграть снова.`;
   ovWin.style.display = 'flex';
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -156,12 +177,12 @@ function winGame() {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') e.preventDefault();
   player.keys[e.code] = true;
+  if (e.code === 'Space' && !e.repeat && started && !won && player.onGround) sfx.jump();
   if (e.code === 'KeyT' && started && !won) {
     if (timefield.rewind(performance.now() / 1000, player)) {
       level.ghostUsedOnce = true;
+      sfx.rewind();
       flash(elFlash, 500);
-      elVig.style.opacity = '1';
-      setTimeout(() => { elVig.style.opacity = '0'; }, 120);
     }
   }
   if (e.code === 'KeyR') {
@@ -215,7 +236,12 @@ function tick() {
     player.update(dt);
     timefield.record(t, player);
     timefield.update(dt, t, level.plates, terrain);
-    level.update(dt, t, player, timefield.ghostActive());
+    level.update(dt, t, player);
+
+    // звук приземления после долгого полёта
+    if (!player.onGround) airTime += dt;
+    else if (airTime > 0.45) { sfx.land(); airTime = 0; }
+    else airTime = 0;
 
     if (level.won) winGame();
 
@@ -224,20 +250,25 @@ function tick() {
     elClock.textContent = elapsed.toFixed(1);
     elT.textContent = (t % 1000).toFixed(1);
     elGhost.textContent = timefield.ghostActive() ? 'АКТИВЕН' : (timefield.canRewind() ? 'готов (T)' : 'перезарядка');
+    elVig.style.opacity = timefield.ghostActive() ? '0.55' : '0';
+    elPlates.textContent = `${level.plates.filter((p) => p.active).length}/${level.plates.length}`;
+    elPortal.textContent = level.unlocked ? 'ОТКРЫТ' : 'заперт';
+    elPortal.style.color = level.unlocked ? '#4ade80' : '#fda4af';
+    elShards.textContent = `${level.collectedShards}/${level.shards.length}`;
     kappaTimer -= dt;
     if (kappaTimer <= 0) {
       kappaTimer = 0.25;
       const k = terrain.curvatureAt(player.pos.x, player.pos.z) * 1000;
       const label = k > 0.5 ? 'сферическая' : k < -0.5 ? 'седловая' : 'плоская';
       elKappa.textContent = `${k >= 0 ? '+' : ''}${k.toFixed(1)} · ${label}`;
-      elKappa.id = 'statKappa';
       elKappa.style.color = k > 0.5 ? '#a5f3fc' : k < -0.5 ? '#fda4af' : '#94a3b8';
     }
 
-    // вспышка при падении в пустоту
+    // вспышка и звук при падении в пустоту
     if (player.respawnCount !== (tick._rc || 0)) {
       tick._rc = player.respawnCount;
       flash(elDmg, 450);
+      sfx.fall();
     }
   }
 
