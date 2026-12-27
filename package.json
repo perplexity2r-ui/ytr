@@ -1,8 +1,7 @@
 {
-  "name": "ytr",
+  "name": "taiga-survival",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "ТАЙГА — реалистичная 3D-выживалка в браузере (Three.js + Vite)",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
@@ -12,7 +11,13 @@
     "type": "git",
     "url": "git+https://github.com/perplexity2r-ui/ytr.git"
   },
-  "keywords": [],
+  "keywords": [
+    "survival",
+    "threejs",
+    "webgl",
+    "game",
+    "taiga"
+  ],
   "author": "",
   "license": "ISC",
   "bugs": {
