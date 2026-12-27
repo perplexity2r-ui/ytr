@@ -342,7 +342,14 @@ function bindEvents() {
   window.addEventListener('keydown', (e) => {
     if (!started) return;
     if (e.code === 'Escape') {
-      if (state.mode === 'panel') closePanel();
+      if (state.mode === 'panel') { closePanel(); return; }
+      if (state.mode === 'playing') {
+        state.mode = 'paused';
+        player.lookEnabled = false;
+        player.releaseLock?.();
+        ui.showPause(true);
+        ui.setHint(null);
+      }
       return;
     }
     if (state.mode === 'dead') return;
@@ -376,7 +383,12 @@ function bindEvents() {
     player.lookEnabled = true;
   });
   document.getElementById('pause').addEventListener('click', () => {
-    if (state.mode === 'paused') { player.lookEnabled = true; player.requestLock(); }
+    if (state.mode !== 'paused') return;
+    state.mode = 'playing';
+    player.enabled = true;
+    player.lookEnabled = true;
+    ui.showPause(false);
+    player.requestLock();
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('webglcontextlost', (e) => { console.error('WEBGL CONTEXT LOST'); e.preventDefault(); });
