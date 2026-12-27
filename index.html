@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сложная геометрия · пять неявных миров</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <div class="hud">
+    <header class="title">
+      <h1>Сложная геометрия</h1>
+      <p>пять миров · неявные поверхности и фракталы · raymarching в реальном времени</p>
+    </header>
+
+    <aside class="panel">
+      <div class="scene-head">
+        <span class="idx" id="s-idx">01</span>
+        <h2 id="s-name">Гироид</h2>
+      </div>
+      <div class="formula" id="s-formula"></div>
+      <p class="desc" id="s-desc"></p>
+      <p class="meta" id="s-meta"></p>
+
+      <ul class="list" id="s-list"></ul>
+
+      <div class="foot">
+        <span id="fps">— fps</span>
+        <span id="res">— px</span>
+      </div>
+    </aside>
+
+    <div class="hint">
+      <span>перетащи — вращение</span>
+      <span>колесо — зум</span>
+      <span>1–5 — миры</span>
+      <span>пробел — авто-вращение</span>
+    </div>
+  </div>
+
+  <div class="fallback" id="fallback" hidden></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

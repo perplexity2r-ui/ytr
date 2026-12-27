@@ -1,0 +1,10 @@
+{
+  "name": "complex-geometry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Пять неявных миров: TPMS, бутылка Клейна, губка Менгера, мандельбульб — рейтрейсинг в реальном времени",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --bind 0.0.0.0"
+  }
+}
