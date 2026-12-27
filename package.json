@@ -1,0 +1,31 @@
+{
+  "name": "ytr",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/perplexity2r-ui/ytr.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/perplexity2r-ui/ytr/issues"
+  },
+  "homepage": "https://github.com/perplexity2r-ui/ytr#readme",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "puppeteer-core": "^26.3.0",
+    "vite": "^8.4.6"
+  },
+  "type": "module"
+}

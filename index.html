@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ТАЙГА — реалистичная выживалка</title>
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- ======================= HUD ======================= -->
+  <div id="hud" class="hidden">
+    <div id="vitals">
+      <div class="vital" data-vital="health">
+        <div class="vital-icon">✚</div>
+        <div class="vital-track"><div class="vital-fill"></div><div class="vital-ghost"></div></div>
+        <div class="vital-val">100</div>
+      </div>
+      <div class="vital" data-vital="hunger">
+        <div class="vital-icon">🍖</div>
+        <div class="vital-track"><div class="vital-fill"></div><div class="vital-ghost"></div></div>
+        <div class="vital-val">100</div>
+      </div>
+      <div class="vital" data-vital="thirst">
+        <div class="vital-icon">💧</div>
+        <div class="vital-track"><div class="vital-fill"></div><div class="vital-ghost"></div></div>
+        <div class="vital-val">100</div>
+      </div>
+      <div class="vital" data-vital="warmth">
+        <div class="vital-icon">🌡</div>
+        <div class="vital-track"><div class="vital-fill"></div><div class="vital-ghost"></div></div>
+        <div class="vital-val">37.0°</div>
+      </div>
+      <div class="vital" data-vital="stamina">
+        <div class="vital-icon">⚡</div>
+        <div class="vital-track"><div class="vital-fill"></div><div class="vital-ghost"></div></div>
+        <div class="vital-val">100</div>
+      </div>
+      <div class="vital" data-vital="fatigue">
+        <div class="vital-icon">☾</div>
+        <div class="vital-track"><div class="vital-fill"></div><div class="vital-ghost"></div></div>
+        <div class="vital-val">0</div>
+      </div>
+      <div id="status-effects"></div>
+    </div>
+
+    <div id="topbar">
+      <div id="clock">
+        <span id="clock-time">06:40</span>
+        <span id="clock-day">День 1</span>
+      </div>
+      <div id="compass">
+        <div id="compass-strip"></div>
+        <div id="compass-needle"></div>
+      </div>
+    </div>
+
+    <div id="crosshair"><span></span><span></span><span></span><span></span><i></i></div>
+
+    <div id="hint">
+      <div id="hint-key">E</div>
+      <div id="hint-text">подобрать</div>
+    </div>
+
+    <div id="objective">
+      <div class="objective-title">ЗАДАЧА</div>
+      <div class="objective-text">Разведите костёр до наступления ночи</div>
+    </div>
+
+    <div id="notifications"></div>
+    <div id="subtitle"></div>
+    <div id="held-item"></div>
+    <div id="damage-vignette"></div>
+    <div id="cold-vignette"></div>
+    <div id="lowhp-vignette"></div>
+    <div id="wet-overlay"></div>
+    <div id="controls-hint">WASD · Shift — бег · E — действие · Tab — рюкзак · C — снаряжение · F — факел · Q — бросить</div>
+  </div>
+
+  <!-- ======================= INVENTORY / CRAFT ======================= -->
+  <div id="panel" class="hidden">
+    <div class="panel-inner">
+      <div class="panel-head">
+        <div class="panel-tabs">
+          <button id="tab-inv" class="panel-tab active">РЮКЗАК</button>
+          <button id="tab-craft" class="panel-tab">СНАРЯЖЕНИЕ</button>
+        </div>
+        <div id="panel-weight">0.0 / 24 кг</div>
+        <button id="panel-close">✕</button>
+      </div>
+      <div id="inv-view" class="panel-view">
+        <div id="inv-grid"></div>
+        <div id="inv-detail">
+          <div id="detail-name">—</div>
+          <div id="detail-desc">Выберите предмет</div>
+          <div id="detail-actions"></div>
+        </div>
+      </div>
+      <div id="craft-view" class="panel-view hidden">
+        <div id="craft-list"></div>
+        <div id="craft-detail">
+          <div id="craft-detail-name">—</div>
+          <div id="craft-detail-desc">Выберите рецепт</div>
+          <div id="craft-cost"></div>
+          <button id="craft-button" disabled>СОЗДАТЬ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= START SCREEN ======================= -->
+  <div id="start">
+    <canvas id="start-bg"></canvas>
+    <div class="start-content">
+      <div class="start-kicker">РЕАЛИСТИЧНАЯ ВЫЖИВАЛКА · ТАЙГА</div>
+      <h1>ТАЙГА</h1>
+      <p class="start-sub">Ты очнулся на берегу холодной реки. Ни карты, ни спичек, ни связи.
+        Есть только лес, вода и ночь, которая придёт через несколько часов.</p>
+      <div class="start-cols">
+        <div>
+          <h3>Как выжить</h3>
+          <ul>
+            <li>Пейте воду и кипятите её — сырая вода опасна.</li>
+            <li>Собирайте хворост, камни и волокна.</li>
+            <li>Разведите костёр: тепло, свет, готовка.</li>
+            <li>Охотьтесь, но берегитесь волков после заката.</li>
+            <li>Постройте укрытие и выспитесь.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Управление</h3>
+          <ul>
+            <li><b>WASD</b> — движение, <b>Shift</b> — бег, <b>Пробел</b> — прыжок</li>
+            <li><b>ЛКМ</b> — удар / выстрел, <b>ПКМ</b> — прицел</li>
+            <li><b>E</b> — взаимодействие, <b>Q</b> — выбросить</li>
+            <li><b>Tab</b> — рюкзак, <b>C</b> — снаряжение</li>
+            <li><b>F</b> — зажечь/потушить факел, <b>1–6</b> — быстрый слот</li>
+          </ul>
+        </div>
+      </div>
+      <div class="start-bottom">
+        <div class="quality">
+          <span>Графика</span>
+          <button class="q-btn" data-q="low">Низкая</button>
+          <button class="q-btn active" data-q="medium">Средняя</button>
+          <button class="q-btn" data-q="high">Высокая</button>
+        </div>
+        <button id="start-btn" disabled>ЗАГРУЗКА МИРА…</button>
+      </div>
+      <div class="start-foot">Наушники рекомендуются · один день в игре — 14 минут</div>
+    </div>
+  </div>
+
+  <div id="death" class="hidden">
+    <div class="death-inner">
+      <div class="death-kicker">ВЫ НЕ ВЫЖИЛИ</div>
+      <h2 id="death-title">Переохлаждение</h2>
+      <p id="death-text"></p>
+      <div id="death-stats"></div>
+      <button id="respawn-btn">НАЧАТЬ ЗАНОВО</button>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="loading-inner">
+      <div class="loading-title">ТАЙГА</div>
+      <div class="loading-bar"><div id="loading-fill"></div></div>
+      <div id="loading-text">Генерация ландшафта…</div>
+    </div>
+  </div>
+
+  <div id="pause" class="hidden">
+    <div class="pause-inner">
+      <h2>ПАУЗА</h2>
+      <p>Кликните, чтобы продолжить</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
